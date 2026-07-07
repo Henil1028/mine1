@@ -122,10 +122,148 @@ class Confetti {
     }
 }
 
+// Sparkle Cursor Particle Class
+let sparkles = [];
+class Sparkle {
+    constructor(x, y) {
+        this.x = x;
+        this.y = y;
+        this.size = Math.random() * 8 + 4;
+        this.vx = (Math.random() - 0.5) * 1.5;
+        this.vy = (Math.random() - 0.5) * 1.5 - 1.0; // Float upwards
+        this.opacity = 1;
+        this.fadeSpeed = Math.random() * 0.02 + 0.015;
+        this.hue = Math.random() > 0.5 ? 335 : 43; // Rose pink vs Gold sparkle
+        this.isHeart = Math.random() > 0.7; // 30% hearts, 70% star sparkles
+        this.rotation = Math.random() * Math.PI * 2;
+        this.rotSpeed = (Math.random() - 0.5) * 0.04;
+    }
+
+    update() {
+        this.x += this.vx;
+        this.y += this.vy;
+        this.rotation += this.rotSpeed;
+        this.opacity -= this.fadeSpeed;
+    }
+
+    draw() {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, this.opacity);
+        ctx.translate(this.x, this.y);
+        ctx.rotate(this.rotation);
+        
+        if (this.isHeart) {
+            ctx.scale(this.size / 10, this.size / 10);
+            ctx.fillStyle = `hsl(${this.hue}, 100%, 72%)`;
+            ctx.translate(-12, -12);
+            ctx.fill(heartPath);
+        } else {
+            // Elegant 4-point star/sparkle shape
+            ctx.beginPath();
+            ctx.moveTo(0, -this.size);
+            ctx.lineTo(this.size * 0.25, -this.size * 0.25);
+            ctx.lineTo(this.size, 0);
+            ctx.lineTo(this.size * 0.25, this.size * 0.25);
+            ctx.lineTo(0, this.size);
+            ctx.lineTo(-this.size * 0.25, this.size * 0.25);
+            ctx.lineTo(-this.size, 0);
+            ctx.lineTo(-this.size * 0.25, -this.size * 0.25);
+            ctx.closePath();
+            
+            ctx.fillStyle = `hsl(${this.hue}, 100%, 75%)`;
+            ctx.shadowBlur = 8;
+            ctx.shadowColor = `hsl(${this.hue}, 100%, 65%)`;
+            ctx.fill();
+        }
+        ctx.restore();
+    }
+}
+
+// Falling Rose Petal Class
+let rosePetals = [];
+class RosePetal {
+    constructor() {
+        this.reset();
+        this.y = Math.random() * canvas.height; // Spread initially
+    }
+
+    reset() {
+        this.x = Math.random() * canvas.width;
+        this.y = -30;
+        this.size = Math.random() * 12 + 8;
+        this.speedY = Math.random() * 0.9 + 0.5; // slow graceful fall
+        this.speedX = Math.random() * 0.4 - 0.2;
+        this.opacity = Math.random() * 0.5 + 0.3;
+        this.rotation = Math.random() * Math.PI * 2;
+        this.rotSpeed = (Math.random() - 0.5) * 0.015;
+        // Rose petals colors (crimson, cherry, soft pink hues)
+        const hues = [345, 355, 0, 10];
+        this.hue = hues[Math.floor(Math.random() * hues.length)];
+        this.driftPhase = Math.random() * Math.PI * 2;
+        this.driftSpeed = Math.random() * 0.015 + 0.005;
+    }
+
+    update() {
+        this.y += this.speedY;
+        this.driftPhase += this.driftSpeed;
+        this.x += this.speedX + Math.sin(this.driftPhase) * 0.3;
+        this.rotation += this.rotSpeed;
+
+        if (this.y > canvas.height + 30) {
+            this.reset();
+        }
+    }
+
+    draw() {
+        ctx.save();
+        ctx.globalAlpha = this.opacity;
+        ctx.translate(this.x, this.y);
+        ctx.rotate(this.rotation);
+        ctx.scale(this.size / 10, this.size / 10);
+
+        // Curved petal organic geometry
+        ctx.beginPath();
+        ctx.moveTo(0, -6);
+        ctx.bezierCurveTo(8, -12, 12, -4, 4, 6);
+        ctx.bezierCurveTo(0, 10, -4, 10, -6, 6);
+        ctx.bezierCurveTo(-12, -2, -6, -12, 0, -6);
+        ctx.closePath();
+
+        // Realistic shadow & gradient shading
+        const grad = ctx.createRadialGradient(-2, -3, 1, 0, 0, 10);
+        grad.addColorStop(0, `hsl(${this.hue}, 95%, 68%)`);
+        grad.addColorStop(1, `hsl(${this.hue - 15}, 85%, 42%)`);
+        ctx.fillStyle = grad;
+        
+        ctx.shadowBlur = 6;
+        ctx.shadowColor = `hsla(${this.hue}, 80%, 40%, 0.35)`;
+        ctx.fill();
+        ctx.restore();
+    }
+}
+
+// Bind cursor trail listeners globally
+window.addEventListener('mousemove', (e) => {
+    if (Math.random() > 0.35) {
+        sparkles.push(new Sparkle(e.clientX, e.clientY));
+    }
+});
+window.addEventListener('touchmove', (e) => {
+    if (Math.random() > 0.35 && e.touches[0]) {
+        sparkles.push(new Sparkle(e.touches[0].clientX, e.touches[0].clientY));
+    }
+}, { passive: true });
+
 // Populate background particles (fewer on mobile for 60fps fluidity)
 const particleCount = window.innerWidth < 768 ? 30 : 70;
 for (let i = 0; i < particleCount; i++) {
     particles.push(new Particle());
+}
+
+// Populate falling rose petals
+const petalCount = window.innerWidth < 768 ? 15 : 35;
+for (let i = 0; i < petalCount; i++) {
+    rosePetals.push(new RosePetal());
 }
 
 // Burst confetti helper
@@ -145,6 +283,12 @@ function animateParticles() {
         p.draw();
     });
 
+    // Falling rose petals
+    rosePetals.forEach(p => {
+        p.update();
+        p.draw();
+    });
+
     // Active confetti list
     for (let i = confetti.length - 1; i >= 0; i--) {
         const c = confetti[i];
@@ -152,6 +296,16 @@ function animateParticles() {
         c.draw();
         if (c.opacity <= 0) {
             confetti.splice(i, 1);
+        }
+    }
+
+    // Active sparkles cursor trail list
+    for (let i = sparkles.length - 1; i >= 0; i--) {
+        const s = sparkles[i];
+        s.update();
+        s.draw();
+        if (s.opacity <= 0) {
+            sparkles.splice(i, 1);
         }
     }
 
@@ -213,7 +367,10 @@ function navigateToView(targetId) {
 
     // Slideshow Carousel Control for Memory Gallery
     if (targetId === 'gallery') {
-        initSlideshow();
+        // Show intro animation first, then init slideshow after it finishes
+        playGalleryIntro(() => {
+            initSlideshow();
+        });
     } else {
         pauseSlideshow();
     }
@@ -461,13 +618,8 @@ function updateLightboxMedia() {
         vidEl.autoplay = true;
         vidEl.playsInline = true;
         vidEl.loop = true;
-        vidEl.muted = false; // Enable video volume so they can hear the video's custom sound!
+        vidEl.muted = true; // Keep videos muted
         lightboxContent.appendChild(vidEl);
-        
-        // Temporarily pause main background proposal song while memory video plays with audio
-        if (nativeAudio) {
-            nativeAudio.pause();
-        }
     }
     
     // Populate card textual descriptors
@@ -559,7 +711,7 @@ document.addEventListener('keydown', (e) => {
 let slideshowIndex = 0;
 let slideshowTimer = null;
 let isSlideshowPlaying = true;
-const slideshowDelay = 1500; // Premium comfortable viewing interval
+const slideshowDelay = 3500; // Premium comfortable viewing interval
 
 function initSlideshow() {
     const dotsContainer = document.getElementById('carousel-dots');
@@ -591,35 +743,49 @@ function showSlide(index) {
     const prevIndex = slideshowIndex;
     slideshowIndex = (index + carouselCards.length) % carouselCards.length;
     
+    // Flash background aura backlights
+    const wrapper = document.querySelector('.carousel-wrapper');
+    if (wrapper) {
+        wrapper.classList.remove('aura-flash');
+        void wrapper.offsetWidth; // Force CSS reflow
+        wrapper.classList.add('aura-flash');
+    }
+
     carouselCards.forEach((card, idx) => {
         card.classList.remove('active', 'leaving');
         if (idx === slideshowIndex) {
             card.classList.add('active');
             
-            // Micro stardust sparkle explosion at card center!
+            // Premium radial heart & star blast from card center!
             const rect = card.getBoundingClientRect();
             const x = rect.left + rect.width / 2;
             const y = rect.top + rect.height / 2;
             if (x > 0 && x < window.innerWidth && y > 0 && y < window.innerHeight) {
-                triggerConfettiBurst(x, y, 6);
+                // Spawn 20 sparkling particles shooting outwards
+                for (let i = 0; i < 20; i++) {
+                    const angle = Math.random() * Math.PI * 2;
+                    const speed = Math.random() * 5 + 2;
+                    const p = new Sparkle(x, y);
+                    p.vx = Math.cos(angle) * speed;
+                    p.vy = Math.sin(angle) * speed;
+                    p.size = Math.random() * 9 + 6;
+                    p.fadeSpeed = Math.random() * 0.015 + 0.01;
+                    sparkles.push(p);
+                }
             }
             
-            // Mute background proposal music when card contains video, play unmuted!
+            // Ensure video starts over, is muted, and plays
             const video = card.querySelector('.gallery-video');
             const nativeAudio = document.getElementById('bg-audio');
             if (video) {
                 video.currentTime = 0;
-                video.muted = false; // Unmuted video in main slideshow
+                video.muted = true; // Keep videos muted
                 video.play().catch(e => console.log("Slideshow video play blocked: ", e));
-                
-                if (nativeAudio) {
-                    nativeAudio.pause();
-                }
-            } else {
-                // Resume background proposal music for image slides
-                if (nativeAudio && nativeAudio.paused && audioStarted) {
-                    nativeAudio.play().catch(err => console.log(err));
-                }
+            }
+            
+            // Keep background proposal music playing for all slides
+            if (nativeAudio && nativeAudio.paused && audioStarted) {
+                nativeAudio.play().catch(err => console.log(err));
             }
         } else if (idx === prevIndex) {
             card.classList.add('leaving');
@@ -717,4 +883,181 @@ if (carouselWrapper) {
         }
     }, { passive: true });
 }
+
+/* ==========================================================================
+   MEMORY GALLERY INTRO ANIMATION SYSTEM
+   ========================================================================== */
+let introAnimFrame = null;
+let introHearts = [];
+
+class IntroHeart {
+    constructor(canvasW, canvasH) {
+        this.canvasW = canvasW;
+        this.canvasH = canvasH;
+        this.reset(true);
+    }
+
+    reset(initial = false) {
+        this.x = Math.random() * this.canvasW;
+        this.y = initial ? Math.random() * this.canvasH : this.canvasH + 30;
+        this.size = Math.random() * 18 + 8;
+        this.speedY = Math.random() * 1.2 + 0.4;
+        this.speedX = Math.random() * 0.6 - 0.3;
+        this.opacity = Math.random() * 0.5 + 0.2;
+        this.maxOpacity = this.opacity;
+        this.rotation = Math.random() * Math.PI * 2;
+        this.rotSpeed = (Math.random() - 0.5) * 0.02;
+        // Rose, pink, purple, and warm gold hues
+        const hues = [335, 340, 350, 310, 275, 290, 43];
+        this.hue = hues[Math.floor(Math.random() * hues.length)];
+        this.saturation = 80 + Math.random() * 20;
+        this.lightness = 55 + Math.random() * 20;
+        // Gentle sinusoidal drift
+        this.driftPhase = Math.random() * Math.PI * 2;
+        this.driftAmplitude = Math.random() * 1.5 + 0.5;
+        this.driftSpeed = Math.random() * 0.02 + 0.01;
+    }
+
+    update() {
+        this.y -= this.speedY;
+        this.driftPhase += this.driftSpeed;
+        this.x += this.speedX + Math.sin(this.driftPhase) * this.driftAmplitude * 0.3;
+        this.rotation += this.rotSpeed;
+
+        // Fade near top
+        if (this.y < this.canvasH * 0.15) {
+            this.opacity -= 0.008;
+        }
+
+        if (this.y < -40 || this.opacity <= 0) {
+            this.reset(false);
+        }
+    }
+
+    draw(ctx) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, this.opacity);
+        ctx.translate(this.x, this.y);
+        ctx.rotate(this.rotation);
+        ctx.scale(this.size / 14, this.size / 14);
+
+        // Draw heart shape
+        ctx.beginPath();
+        ctx.moveTo(0, -5);
+        ctx.bezierCurveTo(-7, -15, -18, -10, -18, -2);
+        ctx.bezierCurveTo(-18, 6, -10, 14, 0, 20);
+        ctx.bezierCurveTo(10, 14, 18, 6, 18, -2);
+        ctx.bezierCurveTo(18, -10, 7, -15, 0, -5);
+        ctx.closePath();
+
+        ctx.fillStyle = `hsl(${this.hue}, ${this.saturation}%, ${this.lightness}%)`;
+        ctx.shadowBlur = 15;
+        ctx.shadowColor = `hsla(${this.hue}, 100%, 65%, 0.5)`;
+        ctx.fill();
+        ctx.restore();
+    }
+}
+
+function playGalleryIntro(onComplete) {
+    const overlay = document.getElementById('gallery-intro-overlay');
+    const heartsCanvas = document.getElementById('hearts-canvas');
+    const hCtx = heartsCanvas.getContext('2d');
+
+    // Reset all lines
+    const lines = overlay.querySelectorAll('.intro-line');
+    lines.forEach(line => line.classList.remove('show'));
+
+    // Reset divider width
+    const divider = overlay.querySelector('.intro-divider');
+    if (divider) divider.style.width = '0';
+
+    // Size hearts canvas
+    heartsCanvas.width = window.innerWidth;
+    heartsCanvas.height = window.innerHeight;
+
+    // Create hearts
+    introHearts = [];
+    const heartCount = window.innerWidth < 768 ? 40 : 80;
+    for (let i = 0; i < heartCount; i++) {
+        introHearts.push(new IntroHeart(heartsCanvas.width, heartsCanvas.height));
+    }
+
+    // Show overlay
+    overlay.classList.remove('hidden', 'fade-out');
+    overlay.style.display = 'flex';
+    // Force reflow then add visible class
+    overlay.offsetHeight;
+    overlay.classList.add('visible');
+
+    // Animate hearts canvas
+    function animateIntroHearts() {
+        hCtx.clearRect(0, 0, heartsCanvas.width, heartsCanvas.height);
+        introHearts.forEach(h => {
+            h.update();
+            h.draw(hCtx);
+        });
+        introAnimFrame = requestAnimationFrame(animateIntroHearts);
+    }
+    animateIntroHearts();
+
+    // Staggered text reveal timeline
+    const delays = [400, 1200, 2200, 3200, 4400, 5600, 6800, 8500];
+
+    lines.forEach((line, index) => {
+        setTimeout(() => {
+            line.classList.add('show');
+        }, delays[index] || (index * 1200));
+    });
+
+    // Auto fade out and transition to gallery after full animation
+    const totalDuration = 10500;
+    setTimeout(() => {
+        overlay.classList.add('fade-out');
+        overlay.classList.remove('visible');
+
+        setTimeout(() => {
+            // Cleanup
+            if (introAnimFrame) {
+                cancelAnimationFrame(introAnimFrame);
+                introAnimFrame = null;
+            }
+            introHearts = [];
+            hCtx.clearRect(0, 0, heartsCanvas.width, heartsCanvas.height);
+            overlay.classList.add('hidden');
+            overlay.classList.remove('fade-out');
+            overlay.style.display = '';
+
+            // Now show the actual gallery
+            if (onComplete) onComplete();
+        }, 1300);
+    }, totalDuration);
+}
+
+/* ==========================================================================
+   COMBINED VIDEO SEQUENTIAL PLAYBACK SYSTEM
+   Plays multiple video sources one after another in a single video element
+   ========================================================================== */
+function initCombinedVideos() {
+    const combinedVideos = document.querySelectorAll('video[data-sources]');
+    
+    combinedVideos.forEach(video => {
+        const sources = video.getAttribute('data-sources').split(',').map(s => s.trim());
+        if (sources.length <= 1) return;
+        
+        let currentSourceIndex = 0;
+        
+        // Remove the loop attribute — we handle looping manually
+        video.removeAttribute('loop');
+        
+        video.addEventListener('ended', () => {
+            currentSourceIndex = (currentSourceIndex + 1) % sources.length;
+            video.src = sources[currentSourceIndex];
+            video.muted = true;
+            video.play().catch(e => console.log('Combined video play error:', e));
+        });
+    });
+}
+
+// Initialize combined videos on page load
+initCombinedVideos();
 
