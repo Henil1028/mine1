@@ -375,6 +375,11 @@ function navigateToView(targetId) {
         pauseSlideshow();
     }
 
+    // Messages Intro Typewriter Trigger
+    if (targetId === 'messages') {
+        playMessagesIntro();
+    }
+
     // Auto scroll to top on screen swap
     window.scrollTo({ top: 0, behavior: 'smooth' });
 }
@@ -1060,4 +1065,248 @@ function initCombinedVideos() {
 
 // Initialize combined videos on page load
 initCombinedVideos();
+
+/* ==========================================================================
+   ★ ENHANCEMENT: SECRET CHAT MESSAGES VIEW SYSTEM WITH INTRO TYPEWRITER
+   ========================================================================== */
+let messagesTypewriterTimeout1 = null;
+let messagesTypewriterTimeout2 = null;
+
+function playMessagesIntro() {
+    // Clear any active typewriter timeouts to prevent overlaps
+    if (messagesTypewriterTimeout1) clearTimeout(messagesTypewriterTimeout1);
+    if (messagesTypewriterTimeout2) clearTimeout(messagesTypewriterTimeout2);
+
+    const intro = document.getElementById('messages-intro');
+    const chatFlow = document.getElementById('messages-chat-flow');
+    const titleEl = document.getElementById('intro-animated-title');
+    const subEl = document.getElementById('intro-animated-sub');
+    const button = document.getElementById('btn-enter-notes');
+
+    if (!intro || !chatFlow || !titleEl || !subEl || !button) return;
+
+    // Reset visibility states
+    intro.classList.remove('fade-out', 'hidden');
+    chatFlow.classList.add('hidden');
+    chatFlow.classList.remove('show');
+    button.classList.add('hidden');
+
+    titleEl.textContent = '';
+    subEl.textContent = '';
+
+    const titleText = "Lovely message for my Riyu... 🩵";
+    const subText = "Every single card below was written with a piece of my soul. Open them whenever you need to feel my presence. I love you, baby.";
+
+    let titleIdx = 0;
+    let subIdx = 0;
+
+    function typeTitle() {
+        if (titleIdx < titleText.length) {
+            titleEl.textContent += titleText.charAt(titleIdx);
+            titleIdx++;
+            messagesTypewriterTimeout1 = setTimeout(typeTitle, 45); // Speed of title typing
+        } else {
+            // Title typing finished, start typing the subtitle
+            messagesTypewriterTimeout2 = setTimeout(typeSub, 300);
+        }
+    }
+
+    function typeSub() {
+        if (subIdx < subText.length) {
+            subEl.textContent += subText.charAt(subIdx);
+            subIdx++;
+            messagesTypewriterTimeout2 = setTimeout(typeSub, 25); // Speed of subtitle typing
+        } else {
+            // Subtitle typing finished, show button
+            button.classList.remove('hidden');
+        }
+    }
+
+    // Start title typing animation
+    messagesTypewriterTimeout1 = setTimeout(typeTitle, 400);
+
+    // Bind button event listener once
+    if (!button.dataset.listenerBound) {
+        button.addEventListener('click', () => {
+            intro.classList.add('fade-out');
+            setTimeout(() => {
+                intro.classList.add('hidden');
+                chatFlow.classList.remove('hidden');
+                
+                // Trigger transition
+                chatFlow.offsetHeight; // Force reflow
+                chatFlow.classList.add('show');
+
+                // Trigger entrance spark burst from center
+                triggerConfettiBurst(window.innerWidth / 2, window.innerHeight / 3, 30);
+            }, 550);
+        });
+        button.dataset.listenerBound = 'true';
+    }
+}
+
+/* ==========================================================================
+   RISING FLOATING HEARTS ENGINE
+   ========================================================================== */
+function triggerRisingHearts(sourceElement) {
+    const heartSymbols = ['❤️', '💖', '💝', '💕', '💗', '🩵', '💓'];
+    const container = sourceElement.parentElement;
+    
+    // Spawn 15 particles in a rapid staggered sequence
+    for (let i = 0; i < 15; i++) {
+        setTimeout(() => {
+            const particle = document.createElement('span');
+            particle.className = 'floating-heart-particle';
+            particle.textContent = heartSymbols[Math.floor(Math.random() * heartSymbols.length)];
+            
+            const tx = (Math.random() - 0.5) * 160; 
+            const rot = (Math.random() - 0.5) * 120; 
+            
+            particle.style.setProperty('--tx', `${tx}px`);
+            particle.style.setProperty('--rot', `${rot}deg`);
+            
+            const scale = 0.8 + Math.random() * 0.6;
+            particle.style.fontSize = `${scale}rem`;
+            
+            particle.style.left = `calc(50% + ${(Math.random() - 0.5) * 15}px)`;
+            particle.style.top = `10px`;
+            
+            container.appendChild(particle);
+            
+            setTimeout(() => {
+                particle.remove();
+            }, 3000);
+        }, i * 140);
+    }
+}
+
+/* ==========================================================================
+   TYPEWRITER EFFECT FOR CHAT BUBBLES WITH AUTO-SCROLLING
+   ========================================================================== */
+function typeWriteElement(element, bubble, onComplete) {
+    const paragraphs = Array.from(element.querySelectorAll('p'));
+    const paragraphData = paragraphs.map(p => ({
+        text: p.innerText,
+        html: p.innerHTML
+    }));
+
+    element.innerHTML = '';
+    element.classList.remove('hidden');
+
+    let pIndex = 0;
+    let charIndex = 0;
+    let currentParagraphEl = null;
+
+    function typeNextChar() {
+        if (pIndex >= paragraphData.length) {
+            // Append the beautiful rising heart container at the bottom of the card
+            const heartContainer = document.createElement('div');
+            heartContainer.className = 'rising-hearts-container';
+            
+            const mainHeart = document.createElement('span');
+            mainHeart.className = 'source-heart-icon';
+            mainHeart.textContent = '❤️';
+            
+            // Allow clicking to trigger more hearts!
+            mainHeart.addEventListener('click', (e) => {
+                e.stopPropagation(); // Prevent bubble click handlers from firing
+                triggerRisingHearts(mainHeart);
+                
+                // Extra sparkle burst on tap/click
+                const rect = mainHeart.getBoundingClientRect();
+                const blastX = rect.left + rect.width / 2;
+                const blastY = rect.top + rect.height / 2;
+                if (typeof triggerConfettiBurst === 'function' && blastX > 0 && blastY > 0) {
+                    triggerConfettiBurst(blastX, blastY, 15);
+                }
+            });
+
+            heartContainer.appendChild(mainHeart);
+            element.appendChild(heartContainer);
+            
+            // Auto trigger the rising hearts sequence
+            triggerRisingHearts(mainHeart);
+
+            // Staggered sparkle burst right at the start of rising hearts
+            setTimeout(() => {
+                const rect = mainHeart.getBoundingClientRect();
+                const blastX = rect.left + rect.width / 2;
+                const blastY = rect.top + rect.height / 2;
+                if (typeof triggerConfettiBurst === 'function' && blastX > 0 && blastY > 0) {
+                    triggerConfettiBurst(blastX, blastY, 20);
+                }
+                bubble.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }, 100);
+
+            if (onComplete) onComplete();
+            return;
+        }
+
+        if (charIndex === 0) {
+            currentParagraphEl = document.createElement('p');
+            element.appendChild(currentParagraphEl);
+        }
+
+        const currentData = paragraphData[pIndex];
+        const chars = Array.from(currentData.text);
+
+        if (charIndex < chars.length) {
+            currentParagraphEl.textContent = chars.slice(0, charIndex + 1).join('') + '|';
+            charIndex++;
+
+            // Smoothly keep the bubble bottom in view while typing
+            if (charIndex % 3 === 0) {
+                bubble.scrollIntoView({ behavior: 'auto', block: 'nearest' });
+            }
+
+            setTimeout(typeNextChar, 25);
+        } else {
+            // Restore original HTML markup for styling/emojis
+            currentParagraphEl.innerHTML = currentData.html;
+            pIndex++;
+            charIndex = 0;
+            // Scroll at paragraph breaks
+            bubble.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            setTimeout(typeNextChar, 220);
+        }
+    }
+
+    typeNextChar();
+}
+
+(function initSecretChatBubbles() {
+    const chatBubbles = document.querySelectorAll('.chat-list-bubble');
+
+    chatBubbles.forEach(bubble => {
+        const textBox = bubble.querySelector('.bubble-text-box');
+        const prompt = bubble.querySelector('.click-to-reveal-prompt');
+        const actualText = bubble.querySelector('.revealed-note-text');
+
+        if (!textBox || !actualText) return;
+
+        textBox.addEventListener('click', () => {
+            // If already opened, do nothing
+            if (textBox.classList.contains('opened')) return;
+
+            // Trigger beautiful sparkle/heart blast from clicked bubble center
+            const rect = textBox.getBoundingClientRect();
+            const blastX = rect.left + rect.width / 2;
+            const blastY = rect.top + rect.height / 2;
+            if (typeof triggerConfettiBurst === 'function') {
+                triggerConfettiBurst(blastX, blastY, 35);
+            }
+
+            // Add opened class to disable further clicks & lock styles
+            textBox.classList.add('opened');
+
+            // Hide prompt if it exists
+            if (prompt) {
+                prompt.style.display = 'none';
+            }
+
+            // Run typewriter typing with auto-scrolling
+            typeWriteElement(actualText, bubble);
+        });
+    });
+})();
 

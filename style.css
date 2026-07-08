@@ -1754,3 +1754,382 @@ body {
     }
 }
 
+/* ==========================================================================
+   ★ SECTION 4: LINE-BY-LINE CHAT LIST BUBBLES
+   ========================================================================== */
+
+
+.messages-header-section {
+    text-align: center;
+    margin-bottom: 45px;
+    width: 100%;
+}
+
+.messages-main-title {
+    font-size: 3.6rem;
+    color: hsl(var(--accent));
+    text-shadow: 0 2px 10px rgba(245, 158, 11, 0.2);
+}
+
+.messages-subtitle {
+    color: var(--text-muted);
+    font-size: 1.05rem;
+    margin-top: 5px;
+}
+
+/* Chat List Stack container */
+.chat-list-container {
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+    width: 100%;
+    max-width: 600px;
+    margin: 0 auto;
+    padding: 10px;
+}
+
+/* Chat List Bubble Item */
+.chat-list-bubble {
+    display: flex;
+    align-items: flex-start;
+    gap: 15px;
+    width: 100%;
+    animation: bubbleEntrance 0.6s cubic-bezier(0.25, 0.8, 0.25, 1) forwards;
+    opacity: 0;
+    transform: translateY(20px);
+}
+
+.chat-list-bubble:nth-child(1) { animation-delay: 0.1s; }
+.chat-list-bubble:nth-child(2) { animation-delay: 0.2s; }
+.chat-list-bubble:nth-child(3) { animation-delay: 0.3s; }
+.chat-list-bubble:nth-child(4) { animation-delay: 0.4s; }
+.chat-list-bubble:nth-child(5) { animation-delay: 0.5s; }
+.chat-list-bubble:nth-child(6) { animation-delay: 0.6s; }
+
+@keyframes bubbleEntrance {
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Avatar bubble circle */
+.bubble-avatar {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, rgba(255, 75, 139, 0.15), rgba(168, 85, 247, 0.15));
+    border: 1px solid rgba(255, 75, 139, 0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+    box-shadow: 0 0 10px rgba(255, 75, 139, 0.2);
+    flex-shrink: 0;
+}
+
+.bubble-main-body {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-width: 100%;
+    width: 100%;
+}
+
+.bubble-sender-name {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    font-weight: 600;
+    margin-left: 4px;
+}
+
+/* Text Bubble Container */
+.bubble-text-box {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1.2px solid rgba(255, 75, 139, 0.15);
+    border-radius: 20px;
+    border-top-left-radius: 4px;
+    padding: 16px 20px;
+    cursor: pointer;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+    transition: transform 0.3s cubic-bezier(0.25, 0.8, 0.25, 1),
+                border-color 0.3s ease,
+                background 0.3s ease,
+                box-shadow 0.3s ease;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+}
+
+.bubble-text-box.opened {
+    background: rgba(26, 17, 45, 0.96);
+    border-color: rgba(255, 75, 139, 0.35);
+    box-shadow: 0 12px 30px rgba(255, 75, 139, 0.15);
+    cursor: default;
+}
+
+.bubble-text-box:not(.opened):hover {
+    transform: scale(1.02) translateY(-2px);
+    border-color: rgba(255, 75, 139, 0.5);
+    background: rgba(255, 75, 139, 0.08);
+    box-shadow: 0 12px 30px rgba(255, 75, 139, 0.15);
+}
+
+.bubble-text-box:not(.opened):active {
+    transform: scale(0.98);
+}
+
+/* Category Label Tag */
+.bubble-label-tag {
+    font-family: var(--font-serif);
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: hsl(var(--primary));
+    border-bottom: 1.5px dashed rgba(255, 75, 139, 0.2);
+    padding-bottom: 6px;
+    margin-bottom: 10px;
+}
+
+/* Hidden container inside bubble */
+.bubble-hidden-message {
+    width: 100%;
+}
+
+.click-to-reveal-prompt {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: rgba(255, 75, 139, 0.06);
+    border: 1px dashed rgba(255, 75, 139, 0.35);
+    border-radius: 12px;
+    padding: 14px;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    font-weight: 600;
+    transition: all 0.4s ease;
+}
+
+.bubble-text-box:not(.opened):hover .click-to-reveal-prompt {
+    background: rgba(255, 75, 139, 0.12);
+    border-color: rgba(255, 75, 139, 0.6);
+    color: #fff;
+}
+
+.click-to-reveal-prompt i {
+    color: hsl(var(--primary));
+}
+
+/* Revealed message text container styling */
+.revealed-note-text.hidden {
+    display: none !important;
+}
+
+.revealed-note-text {
+    font-family: var(--font-serif);
+    font-size: 0.95rem;
+    line-height: 1.7;
+    color: #e5e7eb;
+    margin-top: 5px;
+    animation: inlineContentReveal 0.6s cubic-bezier(0.25, 0.8, 0.25, 1) forwards;
+}
+
+@keyframes inlineContentReveal {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.revealed-note-text p {
+    margin-bottom: 12px;
+}
+
+.revealed-note-text p:last-child {
+    margin-bottom: 0;
+}
+
+/* ==========================================================================
+   ★ SECTION 4: SURPRISE MESSAGES INTRO OVERLAY
+   ========================================================================== */
+.messages-intro-overlay {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 70vh;
+    width: 100%;
+    opacity: 1;
+    transform: scale(1);
+    transition: opacity 0.5s cubic-bezier(0.25, 0.8, 0.25, 1), 
+                transform 0.5s cubic-bezier(0.25, 0.8, 0.25, 1);
+    z-index: 100;
+}
+
+.messages-intro-overlay.fade-out {
+    opacity: 0;
+    transform: scale(0.96);
+    pointer-events: none;
+}
+
+.messages-intro-card {
+    max-width: 540px;
+    width: 92%;
+    padding: 40px 35px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 15px 45px rgba(255, 75, 139, 0.12);
+    border: 1.5px solid rgba(255, 75, 139, 0.2);
+}
+
+.messages-intro-heart {
+    font-size: 3rem;
+    color: hsl(var(--primary));
+    margin-bottom: 20px;
+    filter: drop-shadow(0 0 10px rgba(255, 75, 139, 0.4));
+}
+
+.messages-intro-title {
+    font-size: 3rem;
+    color: #fff;
+    margin-bottom: 15px;
+    text-shadow: 0 2px 10px rgba(255, 75, 139, 0.25);
+    min-height: 4.2rem; /* Keep space for animation height */
+}
+
+.messages-intro-sub {
+    font-size: 1.02rem;
+    line-height: 1.65;
+    color: var(--text-muted);
+    margin-bottom: 25px;
+    min-height: 3rem; /* Keep space for animation */
+}
+
+/* Enter Notes Button */
+.btn-enter-notes {
+    font-size: 1.05rem;
+    padding: 14px 32px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--accent)));
+    border: none;
+    color: #fff;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(255, 75, 139, 0.3);
+    transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.btn-enter-notes.hidden {
+    opacity: 0 !important;
+    transform: translateY(15px);
+    pointer-events: none;
+}
+
+.btn-enter-notes:hover {
+    transform: translateY(-3px) scale(1.03);
+    box-shadow: 0 10px 25px rgba(255, 75, 139, 0.5);
+}
+
+/* Chat container container transitions */
+.messages-chat-flow-container {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.8s cubic-bezier(0.25, 0.8, 0.25, 1), 
+                transform 0.8s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+.messages-chat-flow-container.show {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* Responsive adjustment */
+@media (max-width: 768px) {
+    .messages-intro-title {
+        font-size: 2.3rem;
+        min-height: 3.5rem;
+    }
+    .messages-intro-card {
+        padding: 30px 20px;
+    }
+}
+
+/* ==========================================================================
+   ★ END-OF-MESSAGE RISING HEARTS ANIMATIONS
+   ========================================================================== */
+.rising-hearts-container {
+    position: relative;
+    width: 100%;
+    height: 45px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-top: 15px;
+    opacity: 0;
+    transform: scale(0.8);
+    animation: heartContainerReveal 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+@keyframes heartContainerReveal {
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.source-heart-icon {
+    font-size: 1.8rem;
+    color: #ff3b75;
+    animation: heartPulse 1.2s infinite ease-in-out;
+    filter: drop-shadow(0 0 10px rgba(255, 59, 117, 0.8));
+    cursor: pointer;
+    z-index: 10;
+    transition: transform 0.2s cubic-bezier(0.25, 0.8, 0.25, 1);
+    user-select: none;
+}
+
+.source-heart-icon:hover {
+    transform: scale(1.25);
+}
+
+.source-heart-icon:active {
+    transform: scale(0.95);
+}
+
+@keyframes heartPulse {
+    0%, 100% {
+        transform: scale(1);
+        filter: drop-shadow(0 0 10px rgba(255, 59, 117, 0.8));
+    }
+    50% {
+        transform: scale(1.2);
+        filter: drop-shadow(0 0 18px rgba(255, 59, 117, 1.0));
+    }
+}
+
+.floating-heart-particle {
+    position: absolute;
+    pointer-events: none;
+    z-index: 5;
+    opacity: 0;
+    will-change: transform, opacity;
+    animation: floatUpAnimation 3s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+}
+
+@keyframes floatUpAnimation {
+    0% {
+        opacity: 0;
+        transform: translate(0, 0) scale(0.6) rotate(0deg);
+    }
+    10% {
+        opacity: 0.95;
+    }
+    100% {
+        opacity: 0;
+        transform: translate(var(--tx), -220px) scale(1.3) rotate(var(--rot));
+    }
+}
+

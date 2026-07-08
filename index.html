@@ -28,6 +28,9 @@
             <a href="#surprise" class="nav-link locked" id="link-surprise" title="Complete the proposal to unlock!">
                 <i class="fa-solid fa-gift" id="surprise-icon"></i> The Surprise
             </a>
+            <a href="#messages" class="nav-link" id="link-messages">
+                <i class="fa-solid fa-envelope-open-text"></i> Secret Notes
+            </a>
             <a href="#gallery" class="nav-link" id="link-gallery">
                 <i class="fa-solid fa-images"></i> Memory Gallery
             </a>
@@ -406,6 +409,85 @@
                 <button id="btn-slideshow-toggle" class="btn-slideshow-play">
                     <i class="fa-solid fa-pause"></i> Pause Slideshow
                 </button>
+            </div>
+        </section>
+
+        <!-- SECTION 4: SURPRISE MESSAGES VIEW (WITH INTRO ANIMATION & INLINE CHAT) -->
+        <section id="messages" class="app-view hidden">
+            <!-- Screen A: Lovely Intro Screen (Starts Visible on Navbar Click) -->
+            <div id="messages-intro" class="messages-intro-overlay">
+                <div class="messages-intro-card glass-card">
+                    <div class="messages-intro-heart">
+                        <i class="fa-solid fa-heart animate-beat"></i>
+                    </div>
+                    <!-- Typewriter target for "Lovely message for my Riyu..." -->
+                    <h2 class="messages-intro-title Sacramento-font" id="intro-animated-title"></h2>
+                    <p class="messages-intro-sub" id="intro-animated-sub"></p>
+                    <button id="btn-enter-notes" class="btn btn-enter-notes hidden">
+                        <span class="btn-text">Open Secret Notes 💌</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Screen B: Line-by-line Chat Flow (Starts Hidden) -->
+            <div id="messages-chat-flow" class="messages-chat-flow-container hidden">
+                <div class="messages-header-section">
+                    <h1 class="messages-main-title Sacramento-font">Surprise Notes for You</h1>
+                    <p class="messages-subtitle">Tap on any chat bubble below to reveal the secret message...</p>
+                </div>
+
+                <!-- List of Chat Divs (Line by Line) -->
+                <div class="chat-list-container">
+                    <!-- Bubble 1 -->
+                    <div class="chat-list-bubble" data-note-id="note1">
+                        <div class="bubble-main-body">
+                            <div class="bubble-text-box">
+                                <div class="bubble-hidden-message">
+                                    <div class="click-to-reveal-prompt">
+                                        <i class="fa-solid fa-heart"></i> Tap to read Henil's note
+                                    </div>
+                                    <div class="revealed-note-text hidden">
+                                        <p>Mera pyara chhotu bacha I love you so much my wifey</p>
+                                        <p>Don't feel sad your hubby with you always and forever</p>
+                                    </div>  
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bubble 2 -->
+                    <div class="chat-list-bubble" data-note-id="note2">
+                        <div class="bubble-main-body">
+                            <div class="bubble-text-box">
+                                <div class="bubble-hidden-message">
+                                    <div class="click-to-reveal-prompt">
+                                        <i class="fa-solid fa-heart"></i> Tap to read Henil's note
+                                    </div>
+                                    <div class="revealed-note-text hidden">
+                                        <p>My baby trust me I don't live you for anyone</p>
+                                        <p>You are so special for me</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bubble 3 -->
+                    <div class="chat-list-bubble" data-note-id="note3">
+                        <div class="bubble-main-body">
+                            <div class="bubble-text-box">
+                                <div class="bubble-hidden-message">
+                                    <div class="click-to-reveal-prompt">
+                                        <i class="fa-solid fa-heart"></i> Tap to read Henil's note
+                                    </div>
+                                    <div class="revealed-note-text hidden">
+                                        <p>I miss you so much bacha</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
         </section>
 
